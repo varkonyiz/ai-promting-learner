@@ -1,0 +1,53 @@
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a routerLink="/" class="brand" aria-label="PromptCraft home">
+      <span class="brand-mark" aria-hidden="true">✨</span>
+      <span class="brand-name">PromptCraft</span>
+    </a>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/learn" routerLinkActive="active">Learn</a>
+      <a routerLink="/practice" routerLinkActive="active">Practice</a>
+    </nav>
+
+    <div class="stats" aria-label="Your progress">
+      <span class="stat level" title="Your level">
+        <span aria-hidden="true">🏅</span> Lv {{ progress.level() }}
+      </span>
+      <span class="stat xp" title="Experience points">
+        <span aria-hidden="true">⚡</span> {{ progress.xp() }} XP
+      </span>
+      @if (progress.streak() > 1) {
+        <span class="stat streak" title="Daily streak">
+          <span aria-hidden="true">🔥</span> {{ progress.streak() }}
+        </span>
+      }
+    </div>
+  </div>
+  <div class="level-track" aria-hidden="true">
+    <div class="level-fill" [style.width.%]="progress.levelProgress().ratio * 100"></div>
+  </div>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p>
+      PromptCraft — learn prompting by doing. Your progress is stored only in this browser;
+      nothing you type ever leaves your device.
+    </p>
+  </div>
+</footer>
+
+<div class="toasts" role="status" aria-live="polite">
+  @for (toast of progress.celebrations(); track toast.id) {
+    <div class="toast">
+      <span class="toast-icon" aria-hidden="true">{{ toast.icon }}</span>
+      <span>{{ toast.text }}</span>
+    </div>
+  }
+</div>
