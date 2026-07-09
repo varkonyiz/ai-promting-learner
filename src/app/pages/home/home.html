@@ -50,7 +50,7 @@
     </div>
     <div class="card tile">
       <span class="tile-icon" aria-hidden="true">🎯</span>
-      <span class="tile-value">{{ progress.bestScore() || '—' }}</span>
+      <span class="tile-value">{{ progress.evaluationCount() ? progress.bestScore() : '—' }}</span>
       <span class="tile-label">best score</span>
     </div>
     <div class="card tile">
@@ -84,9 +84,9 @@
       <h2>Recent practice</h2>
       @if (progress.history().length) {
         <ul class="history-list">
-          @for (item of progress.history().slice(0, 6); track item.date) {
+          @for (item of recentHistory(); track item.date) {
             <li>
-              <span class="history-score" [class.good]="item.score >= 70" [class.mid]="item.score >= 40 && item.score < 70">
+              <span class="history-score {{ band(item.score) }}">
                 {{ item.score }}
               </span>
               <span class="history-text">

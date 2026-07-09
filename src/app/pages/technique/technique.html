@@ -13,9 +13,9 @@
           <span class="chip chip-{{ t.difficulty }}">{{ t.difficulty }}</span>
           <span class="minutes">⏱ {{ t.minutes }} min</span>
           @if (completed()) {
-            <span class="chip done">✓ completed</span>
+            <span class="chip chip-done">✓ completed</span>
           } @else {
-            <span class="chip xp">+{{ t.xp }} XP</span>
+            <span class="chip chip-xp">+{{ t.xp }} XP</span>
           }
         </div>
       </div>
@@ -57,6 +57,7 @@
       <label class="visually-hidden" for="draft">Your prompt draft</label>
       <textarea
         id="draft"
+        class="prompt-input"
         rows="6"
         [ngModel]="draft()"
         (ngModelChange)="draft.set($event)"

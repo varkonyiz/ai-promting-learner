@@ -12,6 +12,7 @@
     <label class="editor-label" for="prompt">Your prompt</label>
     <textarea
       id="prompt"
+      class="prompt-input"
       rows="8"
       [ngModel]="prompt()"
       (ngModelChange)="prompt.set($event)"
@@ -51,8 +52,8 @@
         <div class="verdict-text">
           <h2>{{ r.headline }}</h2>
           <p class="xp-note">You earned <strong>+{{ earnedXp() }} XP</strong> for practicing.
-            @if (r.score >= 80 && r.score < 95) { Push past 95 for the 💎 Perfectionist badge! }
-            @else if (r.score < 80) { Reach 80+ to unlock the 🎯 Sharp Shooter badge. }
+            @if (r.score >= sharpScore && r.score < perfectScore) { Push past {{ perfectScore }} for the 💎 Perfectionist badge! }
+            @else if (r.score < sharpScore) { Reach {{ sharpScore }}+ to unlock the 🎯 Sharp Shooter badge. }
           </p>
           @if (r.quickWins.length) {
             <div class="quick-wins">
@@ -138,14 +139,9 @@
     <section class="card tips">
       <h2>What the evaluator looks for</h2>
       <div class="tip-grid">
-        <span>🎯 A clear task</span>
-        <span>🧭 Context &amp; audience</span>
-        <span>🔬 Specific details</span>
-        <span>📐 Output format</span>
-        <span>🎭 A role or perspective</span>
-        <span>🧩 Examples</span>
-        <span>🚧 Constraints</span>
-        <span>🧱 Clean structure</span>
+        @for (d of dimensionCatalog; track d.label) {
+          <span>{{ d.icon }} {{ d.label }}</span>
+        }
       </div>
       <p class="muted">
         New to these ideas? Take the <a routerLink="/learn">lessons</a> first — each one takes just a

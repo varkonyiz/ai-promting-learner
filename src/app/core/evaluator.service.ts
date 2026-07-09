@@ -22,6 +22,18 @@ const ACTION_VERBS =
 const VAGUE_WORDS =
   /\b(something|stuff|things?|whatever|somehow|good|nice|better|great|interesting|some|maybe|kind of|sort of|a bit|etc\.?)\b/gi;
 
+export function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+/** Shared score banding so every surface colors the same score the same way. */
+export function scoreBand(score: number): 'good' | 'mid' | 'bad' {
+  if (score >= 70) return 'good';
+  if (score >= 40) return 'mid';
+  return 'bad';
+}
+
 /**
  * Heuristic, fully client-side prompt analyzer. It scores the *craft* of a
  * prompt (clarity, context, structure…) — it does not run the prompt against
@@ -152,9 +164,15 @@ export class EvaluatorService {
     },
   ];
 
+  /** Icon + label of every scored dimension, for UI that previews the rubric. */
+  readonly catalog: readonly { icon: string; label: string }[] = this.dimensions.map((d) => ({
+    icon: d.icon,
+    label: d.label,
+  }));
+
   evaluate(raw: string): EvaluationResult {
     const prompt = raw.trim();
-    const words = prompt.length ? prompt.split(/\s+/).length : 0;
+    const words = countWords(prompt);
 
     const dimensions: DimensionResult[] = this.dimensions.map((spec) => {
       let score = 0;
@@ -182,10 +200,10 @@ export class EvaluatorService {
     const warnings = this.collectWarnings(prompt, words);
 
     let score = dimensions.reduce((sum, d) => sum + (d.score * d.weight) / 100, 0);
-    // Hard caps for prompts too short to carry real intent.
-    if (words < 4) score = Math.min(score, 10);
-    else if (words < 8) score = Math.min(score, 35);
-    else if (words < 12) score = Math.min(score, 60);
+    // Smooth cap for prompts too short to carry real intent: each word lifts the
+    // ceiling by 6 points (no effect from ~17 words up), so there are no score
+    // cliffs that reward padding with a single filler word.
+    score = Math.min(score, words * 6);
     score = Math.max(0, Math.round(score - warnings.length * 3));
 
     const quickWins = dimensions
@@ -198,7 +216,6 @@ export class EvaluatorService {
       score,
       grade: this.grade(score),
       headline: this.headline(score),
-      wordCount: words,
       dimensions,
       quickWins,
       warnings,

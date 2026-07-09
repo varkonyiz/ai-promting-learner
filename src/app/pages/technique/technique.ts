@@ -1,9 +1,8 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ProgressService } from '../../core/progress.service';
 import { TECHNIQUES, getTechnique } from '../../core/techniques.data';
-import { linkedSignal } from '@angular/core';
 
 @Component({
   selector: 'app-technique',
@@ -12,35 +11,37 @@ import { linkedSignal } from '@angular/core';
   styleUrl: './technique.scss',
 })
 export class TechniquePage {
-  private readonly router = inject(Router);
   protected readonly progress = inject(ProgressService);
 
-  /** Route param, bound via withComponentInputBinding. */
+  /** Route param, bound via withComponentInputBinding; validity is guaranteed by the route guard. */
   readonly id = input.required<string>();
 
-  protected readonly technique = computed(() => {
-    const t = getTechnique(this.id());
-    if (!t) this.router.navigateByUrl('/learn');
-    return t;
-  });
+  protected readonly technique = computed(() => getTechnique(this.id()));
 
   /** The user's draft in the playground; resets when navigating between lessons. */
   protected readonly draft = linkedSignal(() => this.technique()?.tryIt.starter ?? '');
 
-  protected readonly checkResults = computed(() => {
+  /** Checks compiled once per technique, not on every keystroke. */
+  private readonly compiledChecks = computed(() => {
     const t = this.technique();
-    if (!t) return [];
-    const text = this.draft();
-    return t.tryIt.checks.map((check) => {
-      let passed = false;
+    return (t?.tryIt.checks ?? []).map((check) => {
+      let regex: RegExp | null = null;
       try {
-        const matches = text.match(new RegExp(check.pattern, 'gim'));
-        passed = (matches?.length ?? 0) >= (check.minMatches ?? 1);
+        regex = new RegExp(check.pattern, 'gim');
       } catch {
-        passed = false;
+        // A malformed pattern in the lesson data shows as a never-passing check
+        // instead of breaking the page.
       }
-      return { ...check, passed };
+      return { check, regex };
     });
+  });
+
+  protected readonly checkResults = computed(() => {
+    const text = this.draft();
+    return this.compiledChecks().map(({ check, regex }) => ({
+      ...check,
+      passed: regex ? (text.match(regex)?.length ?? 0) >= (check.minMatches ?? 1) : false,
+    }));
   });
 
   protected readonly passedCount = computed(() => this.checkResults().filter((c) => c.passed).length);
@@ -50,7 +51,7 @@ export class TechniquePage {
 
   protected readonly completed = computed(() => {
     const t = this.technique();
-    return t ? this.progress.completedTechniques().includes(t.id) : false;
+    return t ? this.progress.isTechniqueCompleted(t.id) : false;
   });
 
   protected readonly next = computed(() => {

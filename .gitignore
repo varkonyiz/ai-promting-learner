@@ -8,8 +8,13 @@
 
 # Node
 /node_modules
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (may contain secrets)
+.env
+.env.*
 
 # IDEs and editors
 .idea/
@@ -30,7 +35,8 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+/.angular/
+*.tsbuildinfo
 .sass-cache/
 /connect.lock
 /coverage

@@ -18,9 +18,9 @@
           <div class="row">
             <span class="icon" aria-hidden="true">{{ t.icon }}</span>
             @if (progress.isTechniqueCompleted(t.id)) {
-              <span class="done" title="Completed">✓ done</span>
+              <span class="chip chip-done" title="Completed">✓ done</span>
             } @else {
-              <span class="xp">+{{ t.xp }} XP</span>
+              <span class="chip chip-xp">+{{ t.xp }} XP</span>
             }
           </div>
           <h2>{{ i + 1 }}. {{ t.title }}</h2>

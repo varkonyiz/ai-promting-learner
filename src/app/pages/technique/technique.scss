@@ -43,16 +43,6 @@ h1 {
   font-size: 0.85rem;
 }
 
-.chip.done {
-  background: var(--success-soft);
-  color: var(--success);
-}
-
-.chip.xp {
-  background: var(--accent-soft);
-  color: #b26f00;
-}
-
 .section {
   margin-bottom: 1.25rem;
 }
@@ -120,25 +110,6 @@ h3 {
 
 .instructions {
   color: var(--ink-soft);
-}
-
-textarea {
-  width: 100%;
-  resize: vertical;
-  font-family: var(--mono);
-  font-size: 0.92rem;
-  line-height: 1.55;
-  padding: 0.9rem 1rem;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-
-  &:focus-visible {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-soft);
-  }
 }
 
 .checks {

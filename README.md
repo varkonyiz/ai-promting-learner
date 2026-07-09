@@ -36,10 +36,14 @@ own prompts and tells you exactly how to improve them.
 Requires Node.js 22.12+ (or 20.19+/24+).
 
 ```bash
-npm ci          # install dependencies
-npm start       # dev server at http://localhost:4200
-npm run build   # production build into dist/prompt-craft/browser
+npm ci                # install dependencies
+npm start             # dev server at http://localhost:4200
+npm run build         # production build into dist/prompt-craft/browser
+npm run build:pages   # deployable GitHub Pages build (base href + 404.html SPA fallback)
 ```
+
+Note: the `/ai-promting-learner/` base href in `build:pages` must match the repository name —
+update it if the repository is ever renamed.
 
 Built with [Angular 21](https://angular.dev) (standalone components, signals, zoneless).
 

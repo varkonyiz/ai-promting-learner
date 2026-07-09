@@ -5,8 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "build:pages": "ng build --base-href=/ai-promting-learner/ && node -e \"require('fs').copyFileSync('dist/prompt-craft/browser/index.html', 'dist/prompt-craft/browser/404.html')\"",
+    "watch": "ng build --watch --configuration development"
   },
   "private": true,
   "packageManager": "npm@10.9.7",

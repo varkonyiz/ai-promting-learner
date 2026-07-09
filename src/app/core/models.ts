@@ -49,7 +49,6 @@ export interface EvaluationResult {
   score: number;
   grade: string;
   headline: string;
-  wordCount: number;
   dimensions: DimensionResult[];
   /** The highest-impact improvements, ordered. */
   quickWins: string[];

@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { EvaluatorService } from '../../core/evaluator.service';
-import { ProgressService } from '../../core/progress.service';
+import { EvaluatorService, countWords, scoreBand } from '../../core/evaluator.service';
+import { PERFECTIONIST_SCORE, ProgressService, SHARP_SHOOTER_SCORE } from '../../core/progress.service';
 import { EvaluationResult } from '../../core/models';
 
 const SAMPLE_PROMPT = `You are an experienced hiking guide. Plan a one-day hike near Budapest for two beginners in October, so that we are back in the city by 20:00.
@@ -26,15 +26,16 @@ export class PracticePage {
   private readonly evaluator = inject(EvaluatorService);
   protected readonly progress = inject(ProgressService);
 
+  protected readonly dimensionCatalog = this.evaluator.catalog;
+  protected readonly sharpScore = SHARP_SHOOTER_SCORE;
+  protected readonly perfectScore = PERFECTIONIST_SCORE;
+
   protected readonly prompt = signal('');
   protected readonly result = signal<EvaluationResult | null>(null);
   protected readonly earnedXp = signal(0);
   protected readonly expanded = signal<string | null>(null);
 
-  protected readonly wordCount = computed(() => {
-    const text = this.prompt().trim();
-    return text ? text.split(/\s+/).length : 0;
-  });
+  protected readonly wordCount = computed(() => countWords(this.prompt()));
 
   /** Circumference-based dash offset for the SVG score ring (r = 52). */
   protected readonly ringOffset = computed(() => {
@@ -56,12 +57,18 @@ export class PracticePage {
 
   protected useSample(): void {
     this.prompt.set(SAMPLE_PROMPT);
-    this.result.set(null);
+    this.clearResult();
   }
 
   protected reset(): void {
     this.prompt.set('');
+    this.clearResult();
+  }
+
+  private clearResult(): void {
     this.result.set(null);
+    this.earnedXp.set(0);
+    this.expanded.set(null);
   }
 
   protected toggle(key: string): void {
@@ -69,8 +76,13 @@ export class PracticePage {
   }
 
   protected scoreColor(score: number): string {
-    if (score >= 70) return 'var(--success)';
-    if (score >= 40) return 'var(--accent)';
-    return 'var(--danger)';
+    switch (scoreBand(score)) {
+      case 'good':
+        return 'var(--success)';
+      case 'mid':
+        return 'var(--accent)';
+      case 'bad':
+        return 'var(--danger)';
+    }
   }
 }
