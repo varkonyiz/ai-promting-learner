@@ -1,0 +1,105 @@
+@if (technique(); as t) {
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/learn">← All techniques</a>
+    </nav>
+
+    <header class="head">
+      <span class="icon" aria-hidden="true">{{ t.icon }}</span>
+      <div>
+        <h1>{{ t.title }}</h1>
+        <p class="tagline">{{ t.tagline }}</p>
+        <div class="meta">
+          <span class="chip chip-{{ t.difficulty }}">{{ t.difficulty }}</span>
+          <span class="minutes">⏱ {{ t.minutes }} min</span>
+          @if (completed()) {
+            <span class="chip chip-done">✓ completed</span>
+          } @else {
+            <span class="chip chip-xp">+{{ t.xp }} XP</span>
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="card section">
+      <h2>The idea</h2>
+      @for (paragraph of t.description; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      <h3>When to reach for it</h3>
+      <ul class="when">
+        @for (item of t.whenToUse; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="section examples">
+      <h2 class="section-title">See the difference</h2>
+      <div class="compare">
+        <div class="card example weak">
+          <h3><span aria-hidden="true">😕</span> Weak prompt</h3>
+          <pre class="prompt-box">{{ t.weakPrompt }}</pre>
+          <p class="why">{{ t.weakWhy }}</p>
+        </div>
+        <div class="card example strong">
+          <h3><span aria-hidden="true">🤩</span> Strong prompt</h3>
+          <pre class="prompt-box">{{ t.strongPrompt }}</pre>
+          <p class="why">{{ t.strongWhy }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card section tryit">
+      <h2>🧪 Try it yourself</h2>
+      <p class="instructions">{{ t.tryIt.instructions }}</p>
+
+      <label class="visually-hidden" for="draft">Your prompt draft</label>
+      <textarea
+        id="draft"
+        class="prompt-input"
+        rows="6"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        spellcheck="false"
+        autocomplete="off"
+      ></textarea>
+
+      <div class="checks" aria-live="polite">
+        <p class="checks-title">
+          Live checks — <strong>{{ passedCount() }}/{{ checkResults().length }}</strong> passing
+        </p>
+        <ul>
+          @for (check of checkResults(); track check.id) {
+            <li [class.pass]="check.passed">
+              <span class="mark" aria-hidden="true">{{ check.passed ? '✅' : '⬜' }}</span>
+              <span>
+                <span class="check-label">{{ check.label }}</span>
+                @if (!check.passed) {
+                  <span class="hint">{{ check.hint }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="tryit-actions">
+        @if (completed()) {
+          <p class="completed-note">✓ Lesson completed — the XP is yours forever.</p>
+        } @else if (allPassed()) {
+          <button type="button" class="btn btn-primary" (click)="complete()">
+            Claim {{ t.xp }} XP 🎉
+          </button>
+        } @else {
+          <p class="keep-going">Keep going — every check you tick is a habit forming. 💪</p>
+        }
+        @if (next(); as n) {
+          <a class="btn btn-ghost" [routerLink]="['/learn', n.id]">Next: {{ n.title }} →</a>
+        } @else {
+          <a class="btn btn-ghost" routerLink="/practice">Go practice for real →</a>
+        }
+      </div>
+    </section>
+  </div>
+}

@@ -1,0 +1,36 @@
+<div class="container">
+  <header class="page-head">
+    <h1>Prompting techniques</h1>
+    <p class="sub">
+      Eight techniques, from foundations to expert moves. Each lesson takes minutes and ends with
+      a hands-on try-out — complete it to earn the XP.
+    </p>
+    <p class="progress-note">
+      <strong>{{ progress.completedTechniques().length }}</strong> of
+      <strong>{{ techniques.length }}</strong> completed
+    </p>
+  </header>
+
+  <ul class="grid">
+    @for (t of techniques; track t.id; let i = $index) {
+      <li>
+        <a class="card technique" [routerLink]="['/learn', t.id]">
+          <div class="row">
+            <span class="icon" aria-hidden="true">{{ t.icon }}</span>
+            @if (progress.isTechniqueCompleted(t.id)) {
+              <span class="chip chip-done" title="Completed">✓ done</span>
+            } @else {
+              <span class="chip chip-xp">+{{ t.xp }} XP</span>
+            }
+          </div>
+          <h2>{{ i + 1 }}. {{ t.title }}</h2>
+          <p class="tagline">{{ t.tagline }}</p>
+          <div class="meta">
+            <span class="chip chip-{{ t.difficulty }}">{{ t.difficulty }}</span>
+            <span class="minutes">⏱ {{ t.minutes }} min</span>
+          </div>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

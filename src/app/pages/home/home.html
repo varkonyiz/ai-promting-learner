@@ -1,0 +1,129 @@
+<div class="container">
+  <section class="hero card">
+    <div class="hero-text">
+      <p class="eyebrow">Learn by doing ✍️</p>
+      <h1>Master the craft of talking to AI</h1>
+      <p class="lede">
+        Great answers start with great prompts. Learn the proven techniques, try them out
+        instantly, and get your own prompts scored with concrete tips — earning XP and badges
+        along the way.
+      </p>
+      <div class="hero-actions">
+        @if (nextTechnique(); as next) {
+          <a class="btn btn-primary" [routerLink]="['/learn', next.id]">
+            {{ progress.completedTechniques().length ? 'Continue learning' : 'Start learning' }}
+            <span aria-hidden="true">→</span>
+          </a>
+        } @else {
+          <a class="btn btn-primary" routerLink="/learn">Review the techniques</a>
+        }
+        <a class="btn btn-ghost" routerLink="/practice">Score my prompt</a>
+      </div>
+    </div>
+    <div class="hero-level" aria-label="Level progress">
+      <div class="level-badge">
+        <span class="level-num">{{ progress.level() }}</span>
+        <span class="level-label">level</span>
+      </div>
+      <div class="level-meter">
+        <div class="meter">
+          <div class="meter-fill" [style.width.%]="progress.levelProgress().ratio * 100"></div>
+        </div>
+        <p class="meter-note">
+          {{ progress.levelProgress().into }} / {{ progress.levelProgress().needed }} XP to level
+          {{ progress.level() + 1 }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tiles">
+    <div class="card tile">
+      <span class="tile-icon" aria-hidden="true">📚</span>
+      <span class="tile-value">{{ progress.completedTechniques().length }}<span class="tile-max">/{{ techniqueCount }}</span></span>
+      <span class="tile-label">lessons completed</span>
+    </div>
+    <div class="card tile">
+      <span class="tile-icon" aria-hidden="true">✍️</span>
+      <span class="tile-value">{{ progress.evaluationCount() }}</span>
+      <span class="tile-label">prompts evaluated</span>
+    </div>
+    <div class="card tile">
+      <span class="tile-icon" aria-hidden="true">🎯</span>
+      <span class="tile-value">{{ progress.evaluationCount() ? progress.bestScore() : '—' }}</span>
+      <span class="tile-label">best score</span>
+    </div>
+    <div class="card tile">
+      <span class="tile-icon" aria-hidden="true">🔥</span>
+      <span class="tile-value">{{ progress.streak() }}</span>
+      <span class="tile-label">day streak</span>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="card badges">
+      <h2>Badges</h2>
+      <p class="muted">Collect them all — each one marks a real skill milestone.</p>
+      <ul class="badge-grid">
+        @for (badge of badges; track badge.id) {
+          <li class="badge" [class.earned]="hasBadge(badge.id)" [title]="badge.description">
+            <span class="badge-icon" aria-hidden="true">{{ badge.icon }}</span>
+            <span class="badge-name">{{ badge.name }}</span>
+            <span class="badge-desc">{{ badge.description }}</span>
+            @if (hasBadge(badge.id)) {
+              <span class="visually-hidden">(earned)</span>
+            } @else {
+              <span class="visually-hidden">(locked)</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="card history">
+      <h2>Recent practice</h2>
+      @if (progress.history().length) {
+        <ul class="history-list">
+          @for (item of recentHistory(); track item.date) {
+            <li>
+              <span class="history-score {{ band(item.score) }}">
+                {{ item.score }}
+              </span>
+              <span class="history-text">
+                <span class="history-excerpt">“{{ item.excerpt }}…”</span>
+                <span class="history-date">{{ item.date | date: 'MMM d, HH:mm' }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">
+          No evaluations yet. Paste a prompt in the
+          <a routerLink="/practice">practice field</a> and get your first score — the first one
+          earns a badge. 🔍
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="card philosophy">
+    <h2>How PromptCraft works</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-icon" aria-hidden="true">📖</span>
+        <h3>Learn the theory</h3>
+        <p>Short, focused lessons on the techniques professionals actually use — each with weak vs. strong examples.</p>
+      </div>
+      <div class="step">
+        <span class="step-icon" aria-hidden="true">🧪</span>
+        <h3>Try it live</h3>
+        <p>Every lesson has a playground with instant checks, so the technique moves from your head to your hands.</p>
+      </div>
+      <div class="step">
+        <span class="step-icon" aria-hidden="true">🚀</span>
+        <h3>Practice & improve</h3>
+        <p>Bring your real prompts, get a score with concrete recommendations, and watch your best score climb.</p>
+      </div>
+    </div>
+  </section>
+</div>

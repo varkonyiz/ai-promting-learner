@@ -1,0 +1,152 @@
+<div class="container">
+  <header class="page-head">
+    <h1>Practice field</h1>
+    <p class="sub">
+      Paste or write a prompt below and get an instant analysis: a score, what already works, and
+      the highest-impact improvements. Everything runs in your browser — your prompt never leaves
+      this page.
+    </p>
+  </header>
+
+  <section class="card editor">
+    <label class="editor-label" for="prompt">Your prompt</label>
+    <textarea
+      id="prompt"
+      class="prompt-input"
+      rows="8"
+      [ngModel]="prompt()"
+      (ngModelChange)="prompt.set($event)"
+      placeholder="e.g. You are an experienced copywriter. Write three subject lines for…"
+      spellcheck="false"
+    ></textarea>
+    <div class="editor-bar">
+      <span class="count">{{ wordCount() }} words</span>
+      <div class="editor-actions">
+        <button type="button" class="btn btn-ghost" (click)="useSample()">Show me a strong example</button>
+        @if (prompt().trim()) {
+          <button type="button" class="btn btn-ghost" (click)="reset()">Clear</button>
+        }
+        <button type="button" class="btn btn-primary" (click)="evaluate()" [disabled]="!prompt().trim()">
+          Evaluate my prompt 🔍
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (result(); as r) {
+    <section class="results" aria-live="polite">
+      <div class="card verdict" [class.celebrate]="celebrate()">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring" role="img" [attr.aria-label]="'Score: ' + r.score + ' out of 100'">
+            <circle cx="60" cy="60" r="52" class="ring-track" />
+            <circle
+              cx="60" cy="60" r="52"
+              class="ring-value"
+              [style.stroke]="scoreColor(r.score)"
+              [style.stroke-dashoffset]="ringOffset()"
+            />
+            <text x="60" y="58" text-anchor="middle" class="ring-score">{{ r.score }}</text>
+            <text x="60" y="78" text-anchor="middle" class="ring-grade">grade {{ r.grade }}</text>
+          </svg>
+        </div>
+        <div class="verdict-text">
+          <h2>{{ r.headline }}</h2>
+          <p class="xp-note">You earned <strong>+{{ earnedXp() }} XP</strong> for practicing.
+            @if (r.score >= sharpScore && r.score < perfectScore) { Push past {{ perfectScore }} for the 💎 Perfectionist badge! }
+            @else if (r.score < sharpScore) { Reach {{ sharpScore }}+ to unlock the 🎯 Sharp Shooter badge. }
+          </p>
+          @if (r.quickWins.length) {
+            <div class="quick-wins">
+              <h3>🚀 Highest-impact improvements</h3>
+              <ol>
+                @for (win of r.quickWins; track $index) {
+                  <li>{{ win }}</li>
+                }
+              </ol>
+            </div>
+          } @else {
+            <p class="all-good">All major ingredients are present — refine wording and you're at mastery. 🏆</p>
+          }
+          @if (r.warnings.length) {
+            <ul class="warnings">
+              @for (warning of r.warnings; track $index) {
+                <li>⚠️ {{ warning }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="card breakdown">
+        <h2>Score breakdown</h2>
+        <p class="muted">Click a row to see what was detected and how to improve it.</p>
+        <ul class="dimensions">
+          @for (d of r.dimensions; track d.key) {
+            <li>
+              <button type="button" class="dim-row" (click)="toggle(d.key)" [attr.aria-expanded]="expanded() === d.key">
+                <span class="dim-icon" aria-hidden="true">{{ d.icon }}</span>
+                <span class="dim-label">{{ d.label }}</span>
+                <span class="dim-weight">weight {{ d.weight }}%</span>
+                <span class="dim-meter">
+                  <span class="dim-fill" [style.width.%]="d.score" [style.background]="scoreColor(d.score)"></span>
+                </span>
+                <span class="dim-score" [style.color]="scoreColor(d.score)">{{ d.score }}</span>
+                <span class="dim-caret" aria-hidden="true">{{ expanded() === d.key ? '▾' : '▸' }}</span>
+              </button>
+              @if (expanded() === d.key) {
+                <div class="dim-detail">
+                  @if (d.positives.length) {
+                    <h4>What's working</h4>
+                    <ul class="positives">
+                      @for (positive of d.positives; track $index) {
+                        <li>✅ {{ positive }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (d.suggestions.length) {
+                    <h4>Try this</h4>
+                    <ul class="suggestions">
+                      @for (suggestion of d.suggestions; track $index) {
+                        <li>💡 {{ suggestion }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (!d.positives.length && !d.suggestions.length) {
+                    <p class="muted">Nothing detected for this dimension.</p>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        <p class="disclaimer">
+          The analysis is heuristic: it scores prompt <em>craft</em> (clarity, context, structure…),
+          not the factual quality of any AI answer. Use it as a checklist, then judge the real output.
+        </p>
+      </div>
+
+      <div class="card next-steps">
+        <h2>Level up faster</h2>
+        <p>
+          Each recommendation above maps to a lesson. Weak on context? Revisit
+          <a routerLink="/learn/context-priming">Context &amp; Background</a>. Missing format?
+          <a routerLink="/learn/structured-output">Output Formatting</a> takes 6 minutes.
+          Then come back, improve the same prompt, and beat your score — personal bests earn bonus XP. 🏅
+        </p>
+      </div>
+    </section>
+  } @else {
+    <section class="card tips">
+      <h2>What the evaluator looks for</h2>
+      <div class="tip-grid">
+        @for (d of dimensionCatalog; track d.label) {
+          <span>{{ d.icon }} {{ d.label }}</span>
+        }
+      </div>
+      <p class="muted">
+        New to these ideas? Take the <a routerLink="/learn">lessons</a> first — each one takes just a
+        few minutes and pays off immediately here.
+      </p>
+    </section>
+  }
+</div>

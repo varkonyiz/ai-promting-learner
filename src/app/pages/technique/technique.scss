@@ -1,0 +1,188 @@
+.crumbs {
+  margin-bottom: 1rem;
+
+  a {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}
+
+.head {
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.icon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin-bottom: 0.2rem;
+}
+
+.tagline {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  margin-bottom: 0.5rem;
+}
+
+.meta {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.minutes {
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+}
+
+.section {
+  margin-bottom: 1.25rem;
+}
+
+.section-title {
+  margin-bottom: 0.75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.02rem;
+  margin-top: 1rem;
+}
+
+.when {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+
+  li {
+    margin-bottom: 0.3rem;
+  }
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  h3 {
+    margin: 0;
+  }
+
+  &.weak {
+    border-top: 4px solid var(--danger);
+  }
+
+  &.strong {
+    border-top: 4px solid var(--success);
+  }
+}
+
+.example .prompt-box {
+  flex: 1;
+}
+
+.why {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.tryit {
+  border: 2px solid var(--primary-soft);
+}
+
+.instructions {
+  color: var(--ink-soft);
+}
+
+.checks {
+  margin-top: 1rem;
+}
+
+.checks-title {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+}
+
+.checks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.checks li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  transition: background 0.2s ease;
+
+  &.pass {
+    background: var(--success-soft);
+
+    .check-label {
+      color: var(--success);
+    }
+  }
+}
+
+.check-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  display: block;
+}
+
+.hint {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.tryit-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.completed-note {
+  color: var(--success);
+  font-weight: 700;
+  margin: 0;
+}
+
+.keep-going {
+  color: var(--ink-soft);
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+  .compare {
+    grid-template-columns: 1fr;
+  }
+}
